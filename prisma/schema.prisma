@@ -1,0 +1,562 @@
+// Floral Art — draft schema (MySQL). Money stored as integer paise.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  WHOLESALE
+  STAFF
+  DELIVERY
+  SEO
+  ADMIN
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum WholesaleStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CONFIRMED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+  EXPIRED
+  FAILED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  ONLINE
+  COD
+}
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+}
+
+enum DiscountType {
+  PERCENT
+  FLAT
+}
+
+// ---------- Users & auth (Auth.js tables) ----------
+model User {
+  id              String          @id @default(cuid())
+  name            String?
+  email           String?         @unique
+  emailVerified   DateTime?
+  phone           String?         @unique
+  image           String?
+  role            Role            @default(CUSTOMER)
+  wholesaleStatus WholesaleStatus @default(NONE)
+  businessName    String?
+  gstin           String?
+  /// bcrypt hash; optional — customers usually sign in with an email link instead
+  passwordHash    String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  accounts  Account[]
+  sessions  Session[]
+  addresses Address[]
+  orders    Order[]   @relation("CustomerOrders")
+  deliveries Order[]  @relation("DeliveryAssignments")
+  passwordResets PasswordResetToken[]
+  reviews   Review[]
+  cartItems CartItem[]
+}
+
+/// One-time "forgot password" links. Only a SHA-256 hash of the token is stored.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expires   DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Key/value business settings editable from admin (e.g. sameDayCutoff = "14:00",
+/// sellerGstin, sellerStateCode, invoicePrefix, storeAddress)
+model Setting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- SEO & content (edited by SEO role) ----------
+
+/// SEO fields shared by products, categories and CMS pages (1:1 owner)
+model SeoMeta {
+  id              String    @id @default(cuid())
+  metaTitle       String?   @db.VarChar(70)
+  metaDescription String?   @db.VarChar(170)
+  keywords        String?   @db.Text
+  canonicalUrl    String?
+  ogTitle         String?
+  ogDescription   String?   @db.Text
+  ogImage         String?
+  noIndex         Boolean   @default(false)
+  noFollow        Boolean   @default(false)
+  jsonLd          Json? // extra structured data (FAQ, LocalBusiness…)
+  contentTop      String?   @db.Text // rich text above listing
+  contentBottom   String?   @db.Text // long SEO copy below listing
+  faqs            Json? // [{q, a}] rendered + FAQPage schema
+  updatedById     String?
+  updatedAt       DateTime  @updatedAt
+
+  product         Product?
+  category        Category?
+  page            Page?
+  route           RouteSeo?
+}
+
+/// SEO for fixed routes without a DB entity (home, /shop, /wholesale, /contact…)
+model RouteSeo {
+  path      String   @id // "/", "/wholesale"
+  seoId     String   @unique
+  seo       SeoMeta  @relation(fields: [seoId], references: [id])
+}
+
+/// CMS pages & landing pages (e.g. /flowers-delivery-in-<city>, About, Policies)
+model Page {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  title     String
+  body      String     @db.LongText // rich text / blocks JSON
+  status    PageStatus @default(DRAFT)
+  seoId     String?    @unique
+  seo       SeoMeta?   @relation(fields: [seoId], references: [id])
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model BlogPost {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  excerpt     String?    @db.Text
+  body        String     @db.LongText
+  coverImage  String?
+  tags        Json?
+  status      PageStatus @default(DRAFT)
+  publishedAt DateTime?
+  authorId    String?
+  metaTitle       String? @db.VarChar(70)
+  metaDescription String? @db.VarChar(170)
+  ogImage     String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+/// 301/302 redirects managed by SEO team
+model Redirect {
+  id         String   @id @default(cuid())
+  fromPath   String   @unique
+  toPath     String
+  statusCode Int      @default(301)
+  hits       Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+/// Homepage banners / sections editable from CMS
+model Banner {
+  id        String   @id @default(cuid())
+  placement String // "home_hero", "home_offer", "category_top"
+  image     String
+  mobileImage String?
+  alt       String
+  link      String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+}
+
+/// Sequential GST invoice numbers per financial year (e.g. FA/2026-27/0001)
+model InvoiceCounter {
+  financialYear String @id // "2026-27"
+  lastNumber    Int    @default(0)
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  name      String
+  phone     String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pincode   String
+  isDefault Boolean @default(false)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Catalogue ----------
+model Category {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  image     String?
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryTree")
+  sortOrder Int        @default(0)
+  products  Product[]
+  seoId     String?    @unique
+  seo       SeoMeta?   @relation(fields: [seoId], references: [id])
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  name        String
+  slug        String           @unique
+  description String?          @db.Text
+  categoryId  String
+  category    Category         @relation(fields: [categoryId], references: [id])
+  isActive    Boolean          @default(true)
+  hsnCode     String? // e.g. 0603 for fresh cut flowers
+  gstRateBp   Int              @default(0) // GST rate in basis points (500 = 5%); confirm rates with your CA
+  priceIncludesGst Boolean     @default(true)
+  /// Lower-case tags for collections & badges, e.g. ["rose","same-day","birthday","bestseller"]
+  tags        Json?
+  seoId       String?          @unique
+  seo         SeoMeta?         @relation(fields: [seoId], references: [id])
+  images      ProductImage[]
+  reviews     Review[]
+  variants    ProductVariant[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+/// e.g. "Bunch of 10", "Bunch of 20", "Per stem"
+model ProductVariant {
+  id               String      @id @default(cuid())
+  productId        String
+  name             String
+  sku              String      @unique
+  priceRetail      Int // paise
+  priceWholesale   Int? // paise
+  minQtyWholesale  Int         @default(1)
+  mrp              Int? // paise; optional "was" price shown struck through
+  stock            Int         @default(0)
+  reserved         Int         @default(0)
+  lowStockAt       Int         @default(10)
+  isActive         Boolean     @default(true)
+  product          Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  priceTiers       PriceTier[]
+  batches          InventoryBatch[]
+  orderItems       OrderItem[]
+  cartItems        CartItem[]
+}
+
+model PriceTier {
+  id        String         @id @default(cuid())
+  variantId String
+  minQty    Int
+  price     Int // paise, wholesale
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+model InventoryBatch {
+  id         String         @id @default(cuid())
+  variantId  String
+  quantity   Int
+  arrivedAt  DateTime
+  expiresAt  DateTime?
+  supplier   String?
+  costPrice  Int? // paise
+  variant    ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+}
+
+model CartItem {
+  id        String         @id @default(cuid())
+  userId    String
+  variantId String
+  quantity  Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, variantId])
+}
+
+// ---------- Delivery ----------
+model DeliveryZone {
+  id           String  @id @default(cuid())
+  name         String
+  pincodes     Json // string[]
+  fee          Int // paise
+  sameDay      Boolean @default(true)
+  isActive     Boolean @default(true)
+}
+
+model DeliverySlot {
+  id          String  @id @default(cuid())
+  label       String // "10 AM – 1 PM"
+  startTime   String // "10:00"
+  endTime     String // "13:00"
+  cutoffTime  String // same-day orders must be placed before this
+  capacity    Int     @default(50)
+  extraFee    Int     @default(0)
+  isActive    Boolean @default(true)
+  orders      Order[]
+}
+
+model BlackoutDate {
+  id     String   @id @default(cuid())
+  date   DateTime @unique @db.Date
+  reason String?
+}
+
+// ---------- Coupons ----------
+model Coupon {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  type        DiscountType
+  value       Int // percent or paise
+  minOrder    Int          @default(0)
+  maxDiscount Int?
+  usageLimit  Int?
+  usedCount   Int          @default(0)
+  validFrom   DateTime?
+  validTo     DateTime?
+  isActive    Boolean      @default(true)
+  /// Shown on the public /offers page (otherwise a private code you share yourself)
+  isPublic    Boolean      @default(false)
+  title       String?      @db.VarChar(80)
+  description String?      @db.VarChar(300)
+  createdAt   DateTime     @default(now())
+  orders      Order[]
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Verified-buyer product reviews. Only shown after admin approval.
+model Review {
+  id        String       @id @default(cuid())
+  productId String
+  userId    String
+  orderId   String?
+  rating    Int // 1–5
+  title     String?      @db.VarChar(100)
+  body      String       @db.Text
+  name      String       @db.VarChar(60) // display name, e.g. "Priya S."
+  status    ReviewStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([status, createdAt])
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  CLOSED
+}
+
+/// "Custom order" enquiries for bespoke arrangements and event decor.
+model CustomOrderRequest {
+  id          String        @id @default(cuid())
+  name        String        @db.VarChar(80)
+  phone       String        @db.VarChar(20)
+  email       String?       @db.VarChar(120)
+  kind        String        @db.VarChar(40) // bouquet, arrangement, decor, wholesale, other
+  occasion    String?       @db.VarChar(80)
+  budget      String?       @db.VarChar(40)
+  neededOn    DateTime?     @db.Date
+  pincode     String?       @db.VarChar(6)
+  details     String        @db.Text
+  status      EnquiryStatus @default(NEW)
+  adminNotes  String?       @db.Text
+  userId      String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// ---------- Orders & payments ----------
+model Order {
+  id              String       @id @default(cuid())
+  orderNo         String       @unique // FA-20261124-0001
+  userId          String
+  customerType    CustomerType
+  status          OrderStatus  @default(PENDING_PAYMENT)
+  /// ONLINE = Razorpay (starts PENDING_PAYMENT); COD = cash on delivery (starts PAID = "placed", cash due on delivery)
+  paymentMethod   PaymentMethod @default(ONLINE)
+  codCollectedAt  DateTime?
+
+  subtotal        Int // paise
+  discount        Int          @default(0)
+  deliveryFee     Int          @default(0)
+  tax             Int          @default(0) // = cgst + sgst + igst
+  cgst            Int          @default(0)
+  sgst            Int          @default(0)
+  igst            Int          @default(0) // used when buyer state != seller state
+  placeOfSupply   String? // state code
+  invoiceNo       String?      @unique // issued when order is PAID
+  invoicedAt      DateTime?
+  total           Int
+
+  // Own delivery staff
+  assignedToId    String?
+  deliveredAt     DateTime?
+  deliveryProof   String? // photo URL or recipient name
+  deliveryOtp     String? // optional OTP shown to customer, entered by rider
+
+  couponId        String?
+  deliveryDate    DateTime     @db.Date
+  slotId          String?
+  shippingAddress Json // snapshot of address
+  giftMessage     String?      @db.Text
+  gstin           String?
+  notes           String?      @db.Text // admin notes
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user            User         @relation("CustomerOrders", fields: [userId], references: [id])
+  assignedTo      User?        @relation("DeliveryAssignments", fields: [assignedToId], references: [id])
+  coupon          Coupon?      @relation(fields: [couponId], references: [id])
+  slot            DeliverySlot? @relation(fields: [slotId], references: [id])
+  items           OrderItem[]
+  payments        Payment[]
+  history         OrderStatusHistory[]
+
+  @@index([status, deliveryDate])
+  @@index([userId])
+  @@index([assignedToId, deliveryDate])
+}
+
+model OrderItem {
+  id          String         @id @default(cuid())
+  orderId     String
+  variantId   String
+  productName String // snapshot
+  variantName String // snapshot
+  unitPrice   Int // paise
+  quantity    Int
+  hsnCode     String? // snapshot for invoice
+  gstRateBp   Int     @default(0) // snapshot
+  taxAmount   Int     @default(0)
+  lineTotal   Int
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant     ProductVariant @relation(fields: [variantId], references: [id])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  amount            Int // paise
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  method            String? // upi, card, netbanking...
+  refundId          String?
+  refundAmount      Int?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  order             Order         @relation(fields: [orderId], references: [id])
+}
+
+/// Raw Razorpay webhook log, deduplicated by event id
+model PaymentEvent {
+  id         String   @id // x-razorpay-event-id
+  event      String
+  payload    Json
+  receivedAt DateTime @default(now())
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  from      OrderStatus?
+  to        OrderStatus
+  note      String?
+  changedBy String? // user id; null = system
+  createdAt DateTime    @default(now())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}

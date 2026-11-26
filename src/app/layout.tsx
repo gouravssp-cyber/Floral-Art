@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+// Self-hosted fonts (no Google download at build/dev time — that failed and silently fell back to Times/Inter).
+import "@fontsource-variable/inter";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/700.css";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { StoreChrome } from "@/components/layout/store-chrome";
+import { Toaster } from "@/components/ui/sonner";
+import { CartProvider } from "@/components/cart/cart-provider";
+import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
+import "./globals.css";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Floral Art | Fresh Flowers & Decor in Delhi NCR",
+    template: "%s | Floral Art",
+  },
+  description:
+    "Fresh flowers, bouquets and floral decor delivered across Delhi NCR. Retail and wholesale.",
+  openGraph: { siteName: "Floral Art", type: "website", locale: "en_IN" },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en-IN">
+      <body className="min-h-screen antialiased flex flex-col">
+        <CartProvider>
+          <WishlistProvider>
+            <StoreChrome header={<SiteHeader />} footer={<SiteFooter />}>
+              {children}
+            </StoreChrome>
+          </WishlistProvider>
+        </CartProvider>
+        <Toaster position="top-center" theme="light" richColors />
+      </body>
+    </html>
+  );
+}

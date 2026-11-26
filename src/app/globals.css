@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Floral Art theme — see docs/DESIGN.md.
+ * shadcn semantic tokens (primary, secondary, muted, accent, border…) are mapped to brand colours below,
+ * so every shadcn component is on-brand automatically.
+ * Extra brand tokens: surface, ink, line, primary-hover, gold, blush, success.
+ */
+@theme {
+  --color-surface: #f3f4ec;
+  --color-ink: #2b2e22;
+  --color-line: #e4e6da;
+  --color-primary-hover: #565e39;
+  --color-gold: #c9a46a;
+  --color-blush: #e9c9c3;
+  --color-success: #4f7a4b;
+  --color-whatsapp: #25d366;
+
+  --radius-card: 12px;
+}
+
+/* Font stacks (files self-hosted via @fontsource, imported in app/layout.tsx). */
+:root {
+  --font-inter: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-cormorant: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-heading: var(--font-cormorant), ui-serif, Georgia, serif;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #fcfbf7;          /* warm off-white */
+  --foreground: #2b2e22;          /* olive charcoal */
+  --card: #ffffff;
+  --card-foreground: #2b2e22;
+  --popover: #ffffff;
+  --popover-foreground: #2b2e22;
+  --primary: #6b7548;             /* logo olive */
+  --primary-foreground: #ffffff;
+  --secondary: #d9dfc4;           /* logo petal sage */
+  --secondary-foreground: #3e4428;
+  --muted: #f3f4ec;
+  --muted-foreground: #6f7263;
+  --accent: #eef0e4;              /* hover background */
+  --accent-foreground: #2b2e22;
+  --destructive: #b3413b;
+  --border: #e4e6da;
+  --input: #dcdfcf;
+  --ring: #6b7548;
+  --chart-1: #6b7548;
+  --chart-2: #a3ad7c;
+  --chart-3: #c9a46a;
+  --chart-4: #e9c9c3;
+  --chart-5: #3e4428;
+  --radius: 0.75rem;
+  --sidebar: #f7f8f2;
+  --sidebar-foreground: #2b2e22;
+  --sidebar-primary: #6b7548;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9ecdc;
+  --sidebar-accent-foreground: #2b2e22;
+  --sidebar-border: #e4e6da;
+  --sidebar-ring: #6b7548;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  h1, h2, h3 {
+    @apply font-serif font-semibold;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
