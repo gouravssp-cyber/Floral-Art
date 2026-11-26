@@ -10,6 +10,13 @@ import { compare } from "bcryptjs";
 import { z } from "zod";
 import { sendMail, signInEmail } from "@/lib/mail";
 import { isStaff } from "@/lib/roles";
+import { SITE_URL } from "@/lib/site";
+
+// Behind Hostinger's proxy the app only sees its internal address (0.0.0.0:3000), so Auth.js
+// built sign-in email links pointing there. Without an explicit AUTH_URL, use the public site URL.
+if (!process.env.AUTH_URL && !SITE_URL.includes("localhost")) {
+  process.env.AUTH_URL = SITE_URL;
+}
 
 const credentialsSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(120),
