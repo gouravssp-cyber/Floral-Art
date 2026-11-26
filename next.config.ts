@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Admin product photo uploads go through server actions (up to 5 MB each).
     serverActions: { bodySizeLimit: "12mb" },
+    // Hostinger's build environment can't spawn many worker processes (build failed with
+    // "spawn node EAGAIN" during static page generation), so build with a single worker.
+    cpus: 1,
   },
 };
 
