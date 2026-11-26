@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { OCCASIONS, SHOP_COLLECTIONS } from "@/lib/collections";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE_URL as siteUrl } from "@/lib/site";
 
 // Built on request so new products appear without a redeploy.
 export const dynamic = "force-dynamic";

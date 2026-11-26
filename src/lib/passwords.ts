@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import "server-only";
 import crypto from "node:crypto";
 import { hash } from "bcryptjs";
@@ -26,7 +27,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
     data: { userId: user.id, tokenHash: sha256(raw), expires: new Date(Date.now() + RESET_MINUTES * 60_000) },
   });
 
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const site = SITE_URL;
   const url = `${site}/reset-password?token=${raw}`;
   const text = `Reset your Floral Art password:\n${url}\n\nThis link expires in ${RESET_MINUTES} minutes and can be used once.\nIf you didn't ask for this, you can ignore this email — your password won't change.`;
   const html = `<!doctype html><html><body style="margin:0;background:#fcfbf7;font-family:Arial,Helvetica,sans-serif;color:#2b2e22">

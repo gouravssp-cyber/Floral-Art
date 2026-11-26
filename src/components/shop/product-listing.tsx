@@ -37,7 +37,7 @@ type Props = {
   staff?: boolean;
 };
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE_URL as siteUrl } from "@/lib/site";
 
 export function ProductListing({ basePath, params, eyebrow, title, description, crumbs, products, hideSameDay, related, emptyText, staff }: Props) {
   const { sort, price, sameDayOnly } = parseListingParams(params);

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import "server-only";
 import type { OrderStatus } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -53,7 +54,7 @@ export async function sendOrderEmail(orderId: string, kind: Kind): Promise<void>
     });
     if (!order?.user.email) return;
     const contact = await getContactInfo();
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+    const site = SITE_URL;
     const url = `${site}/order/${order.orderNo}`;
     const addr = order.shippingAddress as unknown as AddressInput;
     const date = order.deliveryDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });

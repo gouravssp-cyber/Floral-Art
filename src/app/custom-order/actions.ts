@@ -1,5 +1,6 @@
 "use server";
 
+import { SITE_URL } from "@/lib/site";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -52,7 +53,7 @@ export async function submitCustomOrder(_p: EnquiryState, fd: FormData): Promise
   const contact = await getContactInfo();
   const to = contact.email || process.env.SMTP_USER;
   if (to) {
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+    const site = SITE_URL;
     const lines = [
       `New custom order request`,
       `Type: ${d.kind}`,

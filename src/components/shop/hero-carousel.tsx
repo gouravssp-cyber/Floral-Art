@@ -70,6 +70,7 @@ export function HeroCarousel({ slides, intervalMs = 5000 }: Props) {
                 alt={s.alt}
                 fill
                 priority={i === 0}
+                fetchPriority={i === 0 ? "high" : "low"}
                 sizes="(max-width: 1280px) 100vw, 1280px"
                 className="object-cover"
               />
@@ -118,19 +119,24 @@ export function HeroCarousel({ slides, intervalMs = 5000 }: Props) {
           >
             <ChevronRight className="size-5" />
           </button>
-          <div className="absolute inset-x-0 bottom-5 flex justify-center gap-2">
+          <div className="absolute inset-x-0 bottom-3 flex justify-center">
             {slides.map((s, i) => (
+              // 24px-tall tap target around a small visible dot.
               <button
                 key={s.title}
                 type="button"
                 onClick={() => go(i)}
                 aria-label={`Go to slide ${i + 1}`}
                 aria-current={current === i}
-                className={cn(
-                  "h-2 rounded-full transition-all",
-                  current === i ? "w-8 bg-white" : "w-2 bg-white/55 hover:bg-white/80",
-                )}
-              />
+                className="group/dot grid h-6 min-w-6 place-items-center px-1"
+              >
+                <span
+                  className={cn(
+                    "block h-2 rounded-full transition-all",
+                    current === i ? "w-8 bg-white" : "w-2 bg-white/55 group-hover/dot:bg-white/80",
+                  )}
+                />
+              </button>
             ))}
           </div>
         </>

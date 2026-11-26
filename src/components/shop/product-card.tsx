@@ -32,8 +32,8 @@ const TONES: Record<CardTone, { card: string; image: string; text: string; muted
   ivory: { card: "bg-card border border-border", image: "bg-surface", text: "text-ink", muted: "text-muted-foreground", button: "solid", dark: false },
   blush: { card: "bg-gradient-to-b from-blush/45 to-blush/15 border border-blush/60", image: "bg-blush/40", text: "text-ink", muted: "text-muted-foreground", button: "outline", dark: false },
   sage: { card: "bg-gradient-to-b from-secondary/70 to-secondary/30 border border-secondary", image: "bg-secondary/60", text: "text-ink", muted: "text-muted-foreground", button: "solid", dark: false },
-  olive: { card: "bg-primary text-primary-foreground", image: "bg-primary-hover", text: "text-primary-foreground", muted: "text-primary-foreground/75", button: "light", dark: true },
-  ink: { card: "bg-ink text-white", image: "bg-black/30", text: "text-white", muted: "text-white/70", button: "gold", dark: true },
+  olive: { card: "bg-primary text-primary-foreground", image: "bg-primary-hover", text: "text-primary-foreground", muted: "text-primary-foreground", button: "light", dark: true },
+  ink: { card: "bg-ink text-white", image: "bg-black/30", text: "text-white", muted: "text-white/85", button: "gold", dark: true },
 };
 
 /** Tone rotation for grids/carousels so a row feels curated rather than repetitive. */
@@ -58,11 +58,11 @@ function Price({ price, mrp, unit, dark, size = "md" }: { price: number; mrp?: n
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
       <span className={cn("font-semibold tracking-tight", size === "lg" ? "text-2xl" : "text-lg")}>{formatINR(price)}</span>
-      {unit && <span className={cn("text-xs", dark ? "text-white/70" : "text-muted-foreground")}>/ {unit}</span>}
+      {unit && <span className={cn("text-xs", dark ? "text-white" : "text-muted-foreground")}>/ {unit}</span>}
       {off > 0 && (
         <>
-          <s className={cn("text-sm", dark ? "text-white/60" : "text-muted-foreground")}>{formatINR(mrp!)}</s>
-          <span className={cn("rounded-full px-1.5 text-xs font-semibold", dark ? "bg-white/15 text-white" : "bg-success/10 text-success")}>{off}% off</span>
+          <s className={cn("text-sm", dark ? "text-white" : "text-muted-foreground")}>{formatINR(mrp!)}</s>
+          <span className={cn("rounded-full px-1.5 text-xs font-semibold", dark ? "bg-white text-ink" : "bg-success text-white")}>{off}% off</span>
         </>
       )}
     </p>
@@ -88,7 +88,7 @@ export function ProductCard({ p, tone = "ivory", arch = false, staff = false, pr
             alt={p.imageAlt ?? p.name}
             fill
             priority={priority}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
@@ -133,7 +133,7 @@ export function ProductFeatureCard({ p, tone = "ivory", imageSide = "right", eye
       <div className="grid h-full @xl:grid-cols-2">
       <div className={cn("relative aspect-[4/3] overflow-hidden @xl:aspect-auto @xl:min-h-80", imageSide === "left" ? "@xl:order-first" : "@xl:order-last", t.image)}>
         {p.image && (
-          <Image src={p.image} alt={p.imageAlt ?? p.name} fill sizes="(max-width: 640px) 100vw, 40vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+          <Image src={p.image} alt={p.imageAlt ?? p.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 45vw, 560px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
         )}
         <div className="absolute right-3 top-3"><WishlistButton item={wishItem(p)} /></div>
       </div>

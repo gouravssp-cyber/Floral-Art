@@ -86,7 +86,7 @@
   --secondary: #d9dfc4;           /* logo petal sage */
   --secondary-foreground: #3e4428;
   --muted: #f3f4ec;
-  --muted-foreground: #6f7263;
+  --muted-foreground: #626556; /* 5.1:1 on surface — was #6f7263 (4.44:1, failed WCAG AA) */
   --accent: #eef0e4;              /* hover background */
   --accent-foreground: #2b2e22;
   --destructive: #b3413b;

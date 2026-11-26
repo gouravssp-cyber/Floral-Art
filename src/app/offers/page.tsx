@@ -45,9 +45,9 @@ export default async function OffersPage() {
             return (
               <li key={c.id} className={i % 3 === 1 ? "rounded-[1.5rem] bg-primary p-6 text-primary-foreground" : i % 3 === 2 ? "rounded-[1.5rem] bg-gradient-to-br from-blush/60 to-blush/20 p-6" : "rounded-[1.5rem] bg-gradient-to-br from-secondary to-secondary/40 p-6"}>
                 <p className="font-serif text-3xl leading-tight">{headline}</p>
-                {c.description && <p className={i % 3 === 1 ? "mt-2 text-sm text-primary-foreground/85" : "mt-2 text-sm text-muted-foreground"}>{c.description}</p>}
+                {c.description && <p className={i % 3 === 1 ? "mt-2 text-sm text-primary-foreground" : "mt-2 text-sm text-muted-foreground"}>{c.description}</p>}
                 <div className="mt-5"><CopyCode code={c.code} /></div>
-                <p className={i % 3 === 1 ? "mt-4 text-xs text-primary-foreground/75" : "mt-4 text-xs text-muted-foreground"}>{terms.join(" · ")}</p>
+                <p className={i % 3 === 1 ? "mt-4 text-xs text-primary-foreground" : "mt-4 text-xs text-muted-foreground"}>{terms.join(" · ")}</p>
               </li>
             );
           })}

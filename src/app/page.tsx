@@ -9,6 +9,7 @@ import { HeroCarousel } from "@/components/shop/hero-carousel";
 import { ProductCard, ProductFeatureCard, TONE_CYCLE, type CardTone } from "@/components/shop/product-card";
 import { auth } from "@/lib/auth";
 import { isStaff } from "@/lib/roles";
+import { SITE_URL } from "@/lib/site";
 
 const FEATURE_TONES: CardTone[] = ["ink", "blush", "sage", "olive"];
 import { ProductCarousel } from "@/components/shop/product-carousel";
@@ -32,8 +33,40 @@ export default async function HomePage() {
   const staff = isStaff(session?.user?.role);
   const featured = [...premium, ...bestsellers].filter((p, i, all) => all.findIndex((x) => x.slug === p.slug) === i).slice(0, 4);
 
+  // Who we are, for search engines and AI assistants (business details come from Admin → Settings).
+  const orgLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Florist",
+      "@id": `${SITE_URL}/#business`,
+      name: contact.name,
+      url: SITE_URL,
+      logo: `${SITE_URL}/brand/logo.jpg`,
+      image: `${SITE_URL}/images/products/decor-floral-mandap.jpg`,
+      description: "Florist in Delhi NCR for fresh flowers, bouquets, arrangements, lucky bamboo, wholesale flowers and event decor, with same-day delivery.",
+      telephone: contact.phone || undefined,
+      email: contact.email || undefined,
+      address: contact.address ? { "@type": "PostalAddress", streetAddress: contact.address, addressLocality: "New Delhi", addressRegion: "Delhi", addressCountry: "IN" } : undefined,
+      areaServed: ["Delhi", "Gurugram", "Noida"],
+      priceRange: "₹₹",
+      currenciesAccepted: "INR",
+      paymentAccepted: "UPI, Credit Card, Debit Card, Netbanking, Cash on Delivery",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: contact.name,
+      url: SITE_URL,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#business` },
+      potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
       <ul className="flex gap-4 overflow-x-auto no-scrollbar py-6 md:justify-between" aria-label="Shop by category">
         {DEMO_CATEGORIES.map((c) => (
           <li key={c.label}>
@@ -168,7 +201,7 @@ export default async function HomePage() {
       <section className="my-6 flex flex-col items-start justify-between gap-6 rounded-card bg-primary p-8 text-primary-foreground md:flex-row md:items-center">
         <div>
           <h2 className="text-3xl">Need help choosing?</h2>
-          <p className="mt-2 text-primary-foreground/85">Message our florists on WhatsApp — we&apos;ll suggest flowers for your occasion and budget.</p>
+          <p className="mt-2 text-primary-foreground">Message our florists on WhatsApp — we&apos;ll suggest flowers for your occasion and budget.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           {contact.whatsappHref && (
