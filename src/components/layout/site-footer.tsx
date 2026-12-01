@@ -76,6 +76,12 @@ export async function SiteFooter() {
           </nav>
           <p>Secure payments by Razorpay · UPI · Cards · Netbanking</p>
         </div>
+        <p className="mx-auto max-w-7xl px-4 pb-4 text-center text-[13px] text-muted-foreground">
+          Design and Managed by{" "}
+          <a href="https://www.sspsoftproindia.com/" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-primary">
+            SSP Softpro India PVT LTD
+          </a>
+        </p>
       </div>
 
       {c.whatsappHref && (

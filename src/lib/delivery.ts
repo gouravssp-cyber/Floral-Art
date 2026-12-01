@@ -50,7 +50,10 @@ export async function slotsForDate(deliveryDate: string, zone: DeliveryZone): Pr
   return slots.map((s) => {
     const base = { id: s.id, label: s.label, extraFee: s.extraFee };
     if (isToday) {
-      const cutoff = Math.min(hhmmToMinutes(s.cutoffTime), hhmmToMinutes(sameDayCutoff));
+      // Each slot's own cut-off (Admin → Delivery) decides, e.g. 4–9 PM until 2 PM, midnight until 6 PM.
+      // The shop-wide same-day cut-off is only a fallback for slots without one — taking the earlier
+      // of the two closed every slot after 2 PM, including the evening and midnight slots.
+      const cutoff = s.cutoffTime ? hhmmToMinutes(s.cutoffTime) : hhmmToMinutes(sameDayCutoff);
       if (now.minutes >= cutoff) return { ...base, available: false, reason: "Past cut-off time" };
     }
     if ((bookedBySlot.get(s.id) ?? 0) >= s.capacity) return { ...base, available: false, reason: "Fully booked" };

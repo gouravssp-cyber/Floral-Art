@@ -22,11 +22,14 @@ type Props = { slug: string; name: string; image?: string; variants: Variant[]; 
 
 export function AddToCart({ slug, name, image, variants, staff = false }: Props) {
   const router = useRouter();
-  const { add } = useCart();
+  const { add, lines, ready, setQuantity } = useCart();
   const [variantId, setVariantId] = useState(variants[0]?.id);
   const [qty, setQty] = useState(1);
   const variant = variants.find((v) => v.id === variantId) ?? variants[0];
   const soldOut = !variant || variant.available <= 0;
+  // Already in the cart → show and edit the cart quantity directly instead of adding again.
+  const inCart = ready && variant ? (lines.find((l) => l.variantId === variant.id)?.quantity ?? 0) : 0;
+  const maxQty = Math.max(1, Math.min(500, variant?.available ?? 1));
 
   function addToCart(goTo?: string) {
     if (!variant) return;
@@ -62,9 +65,16 @@ export function AddToCart({ slug, name, image, variants, staff = false }: Props)
         </fieldset>
       )}
 
-      <div className="flex items-center gap-4">
-        <span className="text-sm font-medium">Quantity</span>
-        <QuantityStepper value={qty} onChange={setQty} max={Math.max(1, Math.min(500, variant?.available ?? 1))} />
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="text-sm font-medium">{inCart ? "In your cart" : "Quantity"}</span>
+        {inCart ? (
+          <>
+            <QuantityStepper value={inCart} onChange={(n) => setQuantity(variant!.id, n)} min={0} max={maxQty} label="Quantity in cart" />
+            <button type="button" onClick={() => setQuantity(variant!.id, 0)} className="text-sm text-muted-foreground underline-offset-4 hover:text-destructive hover:underline">Remove</button>
+          </>
+        ) : (
+          <QuantityStepper value={qty} onChange={setQty} max={maxQty} />
+        )}
       </div>
 
       {staff ? (
@@ -75,10 +85,16 @@ export function AddToCart({ slug, name, image, variants, staff = false }: Props)
         <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">Currently unavailable — check back tomorrow for fresh stock.</p>
       ) : (
         <div className="sticky bottom-0 z-10 -mx-4 flex gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
-          <Button type="button" variant="outline" className="h-12 flex-1 rounded-full text-base" onClick={() => addToCart()}>
-            <ShoppingBag className="mr-2 size-4" aria-hidden /> Add to cart
-          </Button>
-          <Button type="button" className="h-12 flex-1 rounded-full text-base" onClick={() => addToCart("/checkout")}>
+          {inCart ? (
+            <Button type="button" variant="outline" className="h-12 flex-1 rounded-full text-base" onClick={() => router.push("/cart")}>
+              <ShoppingBag className="mr-2 size-4" aria-hidden /> View cart ({inCart})
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" className="h-12 flex-1 rounded-full text-base" onClick={() => addToCart()}>
+              <ShoppingBag className="mr-2 size-4" aria-hidden /> Add to cart
+            </Button>
+          )}
+          <Button type="button" className="h-12 flex-1 rounded-full text-base" onClick={() => (inCart ? router.push("/checkout") : addToCart("/checkout"))}>
             <Zap className="mr-2 size-4" aria-hidden /> Buy now
           </Button>
         </div>

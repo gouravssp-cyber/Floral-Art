@@ -437,6 +437,22 @@ export function CheckoutForm({
                     ))}
                   </div>
                 )}
+                {!slotsLoading && slots && slots.length > 0 && slots.every((s) => !s.available) && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/50 bg-gold/15 px-3 py-2 text-sm">
+                    <span>All slots for this day are closed.</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = new Date(date);
+                        next.setDate(next.getDate() + 1);
+                        setDate(next);
+                      }}
+                      className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      Deliver next day instead →
+                    </button>
+                  </div>
+                )}
                 {errors.slot && <p className="mt-1.5 text-sm text-destructive">{errors.slot}</p>}
               </fieldset>
             )}

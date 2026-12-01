@@ -45,16 +45,17 @@ export async function SiteHeader() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-3 flex items-center gap-4">
+      {/* Phones: logo + account/wishlist/cart on the first row, full-width search below. */}
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:flex-nowrap md:py-3">
         <Link href="/" aria-label="Floral Art home" className="shrink-0">
-          <Image src="/brand/logo.jpg" alt="Floral Art — Flowers & Decor" width={160} height={62} priority className="h-11 w-auto" />
+          <Image src="/brand/logo.jpg" alt="Floral Art — Flowers & Decor" width={160} height={62} priority className="h-9 w-auto md:h-11" />
         </Link>
 
         <div className="hidden md:block">
           <PincodeDialog />
         </div>
 
-        <form action="/search" className="flex-1">
+        <form action="/search" className="order-last w-full md:order-none md:w-auto md:flex-1">
           <label htmlFor="q" className="sr-only">Search flowers</label>
           <input
             id="q"
@@ -65,7 +66,7 @@ export async function SiteHeader() {
           />
         </form>
 
-        <nav aria-label="Account" className="flex items-center gap-4 text-sm">
+        <nav aria-label="Account" className="ml-auto flex items-center gap-1 text-sm sm:gap-3 md:ml-0">
           {staff ? (
             // Staff/admin never shop: no account or cart, just a way back to their panel.
             <Link href={staffHome(session!.user.role)} className="flex flex-col items-center text-xs text-primary hover:underline">
@@ -73,7 +74,7 @@ export async function SiteHeader() {
             </Link>
           ) : (
             <>
-              <Link href="/account" className="hidden sm:flex flex-col items-center text-xs hover:text-primary">
+              <Link href="/account" className="flex min-h-11 min-w-11 flex-col items-center justify-center px-1 text-[11px] hover:text-primary sm:text-xs">
                 <User className="size-5" aria-hidden /> Account
               </Link>
               <WishlistLink />
