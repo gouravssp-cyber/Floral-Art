@@ -1,3 +1,4 @@
+import { applySeo, getRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isFiltered, parseListingParams, ProductListing, type ListingParams } from "@/components/shop/product-listing";
@@ -12,12 +13,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { key } = await params;
   const o = findOccasion(key);
   if (!o) return {};
-  return {
+  const base: Metadata = {
     title: `${o.title} — Same-Day Delivery in Delhi NCR`,
     description: o.description.slice(0, 160),
     alternates: { canonical: `/occasions/${o.slug}` },
-    robots: isFiltered(await searchParams) ? { index: false, follow: true } : undefined,
   };
+  const meta = applySeo(base, await getRouteSeo(`/occasions/${o.slug}`));
+  // Filtered/sorted listings are never indexed, whatever the SEO panel says.
+  return isFiltered(await searchParams) ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 export const dynamic = "force-dynamic";

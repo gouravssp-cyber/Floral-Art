@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LayoutDashboard, LogOut, MapPin, MessageSquareText, Phone } from "lucide-react";
+import { LayoutDashboard, LogOut, MapPin, MessageSquareText, Navigation, Phone } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { OrderStatusBadge } from "@/components/shop/order-status-badge";
 import { auth, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { directionsUrl, hasPin } from "@/lib/maps";
 import { formatINR } from "@/lib/money";
 import { addDays, dateOnly, nowIst } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -94,6 +95,9 @@ export default async function DeliveryPage({ searchParams }: Props) {
                   <div>
                     <p className="font-medium">{a.name}</p>
                     <p className="text-sm text-muted-foreground">{full}</p>
+                    <p className={cn("mt-1 inline-flex items-center gap-1 text-xs", hasPin(a) ? "text-success" : "text-muted-foreground")}>
+                      <MapPin className="size-3" aria-hidden /> {hasPin(a) ? "Exact drop point pinned by customer" : "No map pin — navigating by address"}
+                    </p>
                   </div>
                   <p className="text-sm">{o.items.map((i) => `${i.productName} × ${i.quantity}`).join(", ")}</p>
                   {o.paymentMethod === "COD" && o.status !== "DELIVERED" && (
@@ -104,8 +108,9 @@ export default async function DeliveryPage({ searchParams }: Props) {
                   )}
                   <div className="grid grid-cols-2 gap-2">
                     <a href={`tel:+91${a.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border text-sm font-medium"><Phone className="size-4" aria-hidden /> Call</a>
-                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(full)}`} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border text-sm font-medium">
-                      <MapPin className="size-4" aria-hidden /> Map
+                    {/* Opens Google Maps turn-by-turn to the customer's pin (or the address if no pin). */}
+                    <a href={directionsUrl(a)} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover">
+                      <Navigation className="size-4" aria-hidden /> Navigate
                     </a>
                   </div>
                   <RiderActions orderId={o.id} status={o.status} />

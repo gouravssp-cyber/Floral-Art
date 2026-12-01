@@ -1,10 +1,11 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { InfoPage } from "@/components/layout/info-page";
 import { ContactButtons } from "@/components/shop/contact-buttons";
 import { getContactInfo } from "@/lib/settings";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Contact Us",
   description: "Contact Floral Art in Chattarpur, New Delhi and Sector 42, Gurugram. Call or WhatsApp for orders, wholesale flowers and event decor.",
   alternates: { canonical: "/contact" },
@@ -62,3 +63,5 @@ export default async function ContactPage() {
     </InfoPage>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/contact", baseMetadata);

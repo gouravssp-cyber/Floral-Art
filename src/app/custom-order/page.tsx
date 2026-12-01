@@ -1,10 +1,11 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ContactButtons } from "@/components/shop/contact-buttons";
 import { getContactInfo } from "@/lib/settings";
 import { CustomOrderForm } from "./custom-order-form";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Custom Flower Arrangements & Bespoke Orders",
   description: "Request a custom bouquet, arrangement or event decor from Floral Art. Tell us your occasion, colours and budget — our florists will design it for you.",
   alternates: { canonical: "/custom-order" },
@@ -43,3 +44,5 @@ export default async function CustomOrderPage({ searchParams }: Props) {
     </div>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/custom-order", baseMetadata);

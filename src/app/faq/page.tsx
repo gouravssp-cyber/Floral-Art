@@ -1,10 +1,11 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/components/layout/info-page";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { FAQS, faqJsonLd } from "@/lib/faqs";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "FAQ — Flower Delivery, Payment & Orders",
   description: "Answers to common questions about Floral Art flower delivery, same-day orders, payment, cash on delivery, tracking, wholesale and decor.",
   alternates: { canonical: "/faq" },
@@ -33,3 +34,5 @@ export default function FaqPage() {
     </InfoPage>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/faq", baseMetadata);

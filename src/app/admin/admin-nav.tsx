@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, Bike, Inbox, LayoutDashboard, MessageSquareHeart, Package, Settings, ShoppingBag, Truck, Users } from "lucide-react";
+import { BadgePercent, Bike, Inbox, LayoutDashboard, MessageSquareHeart, Package, Search, Settings, ShoppingBag, Truck, Users } from "lucide-react";
+import type { Role } from "@prisma/client";
 import { cn } from "@/lib/utils";
 
-const ITEMS = [
+const ITEMS: Item[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquareHeart },
+  { href: "/admin/seo", label: "SEO", icon: Search, adminOnly: true, seo: true },
   { href: "/admin/coupons", label: "Coupons", icon: BadgePercent, adminOnly: true },
   { href: "/delivery", label: "Rider view", icon: Bike },
   { href: "/admin/delivery", label: "Delivery", icon: Truck, adminOnly: true },
@@ -18,11 +20,16 @@ const ITEMS = [
   { href: "/admin/settings", label: "Settings", icon: Settings, adminOnly: true },
 ];
 
-export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
+type Item = { href: string; label: string; icon: typeof Search; exact?: boolean; adminOnly?: boolean; seo?: boolean };
+
+export function AdminNav({ role }: { role: Role }) {
+  const isAdmin = role === "ADMIN";
+  // SEO staff only see the SEO panel; STAFF see everything except admin-only items.
+  const visible = (i: Item) => (role === "SEO" ? !!i.seo : isAdmin || !i.adminOnly);
   const pathname = usePathname();
   return (
     <nav aria-label="Admin" className="flex gap-1 overflow-x-auto no-scrollbar md:flex-col">
-      {ITEMS.filter((i) => isAdmin || !i.adminOnly).map(({ href, label, icon: Icon, exact }) => {
+      {ITEMS.filter(visible).map(({ href, label, icon: Icon, exact }) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
           <Link

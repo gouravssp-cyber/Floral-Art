@@ -1,3 +1,4 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgePercent } from "lucide-react";
@@ -5,7 +6,7 @@ import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
 import { CopyCode } from "./copy-code";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Offers & Deals on Flowers",
   description: "Current Floral Art offers and coupon codes on bouquets, arrangements and flower delivery in Delhi NCR.",
   alternates: { canonical: "/offers" },
@@ -56,3 +57,5 @@ export default async function OffersPage() {
     </div>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/offers", baseMetadata);

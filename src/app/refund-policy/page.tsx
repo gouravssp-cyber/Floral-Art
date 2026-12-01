@@ -1,8 +1,9 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/layout/info-page";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Return & Refund Policy",
   description: "How cancellations, replacements and refunds work for Floral Art flower orders.",
   alternates: { canonical: "/refund-policy" },
@@ -34,3 +35,5 @@ export default function RefundPolicyPage() {
     </InfoPage>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/refund-policy", baseMetadata);

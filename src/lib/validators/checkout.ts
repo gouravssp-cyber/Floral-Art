@@ -21,6 +21,9 @@ export const addressSchema = z.object({
   state: z.string().trim().min(2).max(60),
   stateCode: stateCodeSchema,
   pincode: pincodeSchema,
+  // Optional drop pin from the checkout map (India bounds) — riders navigate straight to it.
+  lat: z.number().min(6).max(38).optional(),
+  lng: z.number().min(68).max(98).optional(),
 });
 
 export const checkoutSchema = z.object({

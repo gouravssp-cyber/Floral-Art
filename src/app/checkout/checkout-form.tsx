@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Lock } from "lucide-react";
+import { CalendarDays, Lock, MapPin, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/components/cart/cart-provider";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,9 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { SERVED_STATES, stateFromPincode } from "@/lib/india-states";
+import { areaCentre, type GeoPoint } from "@/lib/maps";
 import { formatINR } from "@/lib/money";
+import type { AddressInput } from "@/lib/validators/checkout";
 import { cn } from "@/lib/utils";
 
 type Slot = { id: string; label: string; extraFee: number; available: boolean; reason?: string };
@@ -46,12 +49,45 @@ function toIso(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+// Leaflet needs the browser, so the map loads only on the client.
+const DropPinMap = dynamic(() => import("@/components/map/drop-pin-map"), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-lg bg-muted sm:h-72" aria-label="Loading map" />,
+});
+
 type Address = { name: string; phone: string; line1: string; line2: string; city: string; stateCode: string; pincode: string };
 
-export function CheckoutForm({ user, cod }: { user: { name: string; email: string }; cod: { enabled: boolean; maxOrder: number } }) {
+const toForm = (a: AddressInput): Address => ({ name: a.name, phone: a.phone, line1: a.line1, line2: a.line2 ?? "", city: a.city, stateCode: a.stateCode, pincode: a.pincode });
+const pinOf = (a?: AddressInput): GeoPoint | null => (a && typeof a.lat === "number" && typeof a.lng === "number" ? { lat: a.lat, lng: a.lng } : null);
+
+export function CheckoutForm({
+  user,
+  cod,
+  saved,
+}: {
+  user: { name: string; email: string };
+  cod: { enabled: boolean; maxOrder: number };
+  /** Recent delivery addresses from this customer's past orders (newest first). */
+  saved: AddressInput[];
+}) {
   const router = useRouter();
   const { lines, ready, clear } = useCart();
-  const [addr, setAddr] = useState<Address>({ name: user.name, phone: "", line1: "", line2: "", city: "", stateCode: "07", pincode: "" });
+  // Pre-filled with the last address used, so repeat customers don't type it again.
+  const [addr, setAddr] = useState<Address>(saved[0] ? toForm(saved[0]) : { name: user.name, phone: "", line1: "", line2: "", city: "", stateCode: "07", pincode: "" });
+  const [pin, setPin] = useState<GeoPoint | null>(pinOf(saved[0]));
+  const [savedIdx, setSavedIdx] = useState<number | null>(saved.length ? 0 : null);
+  const [showMap, setShowMap] = useState(false);
+  function chooseSaved(i: number | null) {
+    setSavedIdx(i);
+    setErrors({});
+    if (i === null) {
+      setAddr({ name: user.name, phone: "", line1: "", line2: "", city: "", stateCode: "07", pincode: "" });
+      setPin(null);
+    } else {
+      setAddr(toForm(saved[i]));
+      setPin(pinOf(saved[i]));
+    }
+  }
   const [pinStatus, setPinStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [date, setDate] = useState<Date | undefined>();
   const [dateOpen, setDateOpen] = useState(false);
@@ -193,7 +229,7 @@ export function CheckoutForm({ user, cod }: { user: { name: string; email: strin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items,
-          address: { ...addr, line2: addr.line2 || undefined, state: state.name },
+          address: { ...addr, line2: addr.line2 || undefined, state: state.name, ...(pin ?? {}) },
           deliveryDate: toIso(date!),
           slotId,
           giftMessage: giftMessage || undefined,
@@ -264,6 +300,28 @@ export function CheckoutForm({ user, cod }: { user: { name: string; email: strin
       <div className="space-y-6">
         <section className="rounded-card border border-border bg-card p-5">
           <h2 className="font-sans text-lg font-semibold">1. Delivery address</h2>
+          {saved.length > 0 && (
+            <fieldset className="mt-4">
+              <legend className="mb-2 text-sm font-medium">Saved addresses</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {saved.map((a, i) => (
+                  <label key={i} className={cn("flex cursor-pointer gap-3 rounded-lg border p-3 text-sm", savedIdx === i ? "border-primary bg-secondary/40" : "border-border hover:border-primary/60")}>
+                    <input type="radio" name="saved-address" className="mt-1 size-4 accent-primary" checked={savedIdx === i} onChange={() => chooseSaved(i)} />
+                    <span className="min-w-0">
+                      <span className="block font-medium">{a.name} · {a.phone}</span>
+                      <span className="block text-muted-foreground">{a.line1}{a.line2 ? `, ${a.line2}` : ""}, {a.city} {a.pincode}</span>
+                      {pinOf(a) && <span className="mt-1 inline-flex items-center gap-1 text-xs text-success"><MapPin className="size-3" aria-hidden /> Map pin saved</span>}
+                    </span>
+                  </label>
+                ))}
+                <label className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm", savedIdx === null ? "border-primary bg-secondary/40" : "border-border hover:border-primary/60")}>
+                  <input type="radio" name="saved-address" className="size-4 accent-primary" checked={savedIdx === null} onChange={() => chooseSaved(null)} />
+                  <span className="inline-flex items-center gap-1.5 font-medium"><Plus className="size-4" aria-hidden /> New address</span>
+                </label>
+              </div>
+              {savedIdx !== null && <p className="mt-2 text-xs text-muted-foreground">You can still edit the details below for this order.</p>}
+            </fieldset>
+          )}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {field("name", "Recipient name", { autoComplete: "name" })}
             {field("phone", "Recipient mobile", { inputMode: "numeric", maxLength: 10, autoComplete: "tel-national", placeholder: "10-digit number" })}
@@ -287,6 +345,26 @@ export function CheckoutForm({ user, cod }: { user: { name: string; email: strin
                 {SERVED_STATES.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
               </select>
             </div>
+          </div>
+
+          <div className="mt-5 rounded-lg border border-border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="flex items-center gap-2 text-sm font-medium"><MapPin className="size-4 text-primary" aria-hidden /> Exact drop point on map <span className="font-normal text-muted-foreground">(optional)</span></p>
+                <p className="text-xs text-muted-foreground">{pin ? "Pinned — our rider will navigate straight here." : "Helps our rider find the gate or building quickly."}</p>
+              </div>
+              <div className="flex gap-2">
+                {pin && !showMap && <button type="button" onClick={() => setPin(null)} className="rounded-full px-3 py-1.5 text-sm text-muted-foreground hover:text-destructive">Remove</button>}
+                <button type="button" onClick={() => setShowMap((v) => !v)} aria-expanded={showMap} className="rounded-full border border-primary/60 px-4 py-1.5 text-sm font-medium text-primary hover:bg-primary hover:text-primary-foreground">
+                  {showMap ? "Done" : pin ? "Change pin" : "Pin on map"}
+                </button>
+              </div>
+            </div>
+            {showMap && (
+              <div className="mt-3">
+                <DropPinMap value={pin} onChange={setPin} center={pin ?? areaCentre(addr.stateCode, addr.pincode)} />
+              </div>
+            )}
           </div>
         </section>
 

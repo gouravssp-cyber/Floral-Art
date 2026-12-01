@@ -1,3 +1,4 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { MessageSquareHeart } from "lucide-react";
 import { Stars } from "@/components/shop/stars";
 import { db } from "@/lib/db";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Customer Reviews",
   description: "What Floral Art customers say about our bouquets, arrangements and delivery — verified reviews from real orders.",
   alternates: { canonical: "/reviews" },
@@ -58,3 +59,5 @@ export default async function ReviewsPage() {
     </div>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/reviews", baseMetadata);

@@ -21,12 +21,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Middleware also guards /admin; this is the server-side check.
   const session = await auth();
   if (!session?.user) redirect("/admin-login");
-  if (!["ADMIN", "STAFF"].includes(session.user.role)) redirect(isStaff(session.user.role) ? staffHome(session.user.role) : "/");
+  // SEO staff get this layout too, but middleware keeps them inside /admin/seo.
+  if (!["ADMIN", "STAFF", "SEO"].includes(session.user.role)) redirect(isStaff(session.user.role) ? staffHome(session.user.role) : "/");
 
   return (
     <div className="flex min-h-screen flex-col bg-muted/40">
       <header className="sticky top-0 z-30 flex items-center gap-4 border-b border-border bg-card px-4 py-2.5">
-        <Link href="/admin" className="flex items-center gap-3">
+        <Link href={session.user.role === "SEO" ? "/admin/seo" : "/admin"} className="flex items-center gap-3">
           <Image src="/brand/logo.jpg" alt="Floral Art" width={120} height={46} className="h-9 w-auto" />
           <span className="hidden rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground sm:inline">Admin</span>
         </Link>
@@ -44,7 +45,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 p-4 md:flex-row md:gap-6 md:p-6">
         <aside className="md:w-52 md:shrink-0">
-          <AdminNav isAdmin={session.user.role === "ADMIN"} />
+          <AdminNav role={session.user.role} />
         </aside>
         <div className="min-w-0 flex-1">{children}</div>
       </div>

@@ -10,11 +10,15 @@ import { ProductCard, ProductFeatureCard, TONE_CYCLE, type CardTone } from "@/co
 import { auth } from "@/lib/auth";
 import { isStaff } from "@/lib/roles";
 import { SITE_URL } from "@/lib/site";
+import { withRouteSeo } from "@/lib/seo";
+import type { Metadata } from "next";
 
 const FEATURE_TONES: CardTone[] = ["ink", "blush", "sage", "olive"];
 import { ProductCarousel } from "@/components/shop/product-carousel";
 import { getProductCards } from "@/lib/catalog";
 import { DEMO_CATEGORIES, DEMO_HERO_SLIDES, DEMO_IMAGES, DEMO_OCCASIONS } from "@/lib/demo-products";
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/", { alternates: { canonical: "/" } });
 
 // Reads products from the database on every request (admin changes show immediately).
 export const dynamic = "force-dynamic";

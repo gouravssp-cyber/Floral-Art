@@ -1,3 +1,4 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { CalendarHeart, Flower2, Sparkles } from "lucide-react";
 import { getSetting } from "@/lib/settings";
 import { DECOR_GALLERY } from "@/lib/demo-products";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Floral Decor for Weddings & Events in Delhi NCR",
   description: "Floral Art designs and installs fresh-flower decor for weddings, pujas, home functions and corporate events across Delhi, Gurugram and Noida.",
   alternates: { canonical: "/decor-events" },
@@ -62,3 +63,5 @@ export default async function DecorEventsPage() {
     </div>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/decor-events", baseMetadata);

@@ -1,3 +1,4 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/layout/info-page";
@@ -5,7 +6,7 @@ import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
 import { getSetting } from "@/lib/settings";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Delivery Information — Same-Day Flower Delivery in Delhi NCR",
   description: "Delivery areas, time slots, same-day cut-off and delivery charges for Floral Art flower orders across Delhi, Gurugram and Noida.",
   alternates: { canonical: "/delivery-information" },
@@ -55,3 +56,5 @@ export default async function DeliveryInfoPage() {
     </InfoPage>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/delivery-information", baseMetadata);

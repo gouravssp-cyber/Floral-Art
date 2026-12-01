@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { OrderStatusBadge, PaymentChip } from "@/components/shop/order-status-badge";
 import { requireRole } from "@/lib/authz";
 import { db } from "@/lib/db";
+import { directionsUrl, hasPin } from "@/lib/maps";
 import { formatINR } from "@/lib/money";
 import { ORDER_TRANSITIONS } from "@/lib/order-status";
 import type { AddressInput } from "@/lib/validators/checkout";
@@ -83,6 +84,9 @@ export default async function AdminOrderDetail({ params }: Props) {
               <p className="mt-2 font-medium">{addr.name}</p>
               <p><a href={`tel:${addr.phone}`} className="text-primary hover:underline">{addr.phone}</a></p>
               <p className="text-muted-foreground">{addr.line1}{addr.line2 ? `, ${addr.line2}` : ""}, {addr.city}, {addr.state} {addr.pincode}</p>
+              <a href={directionsUrl(addr)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-medium text-primary hover:underline">
+                {hasPin(addr) ? "Directions to map pin ↗" : "Directions (no pin, by address) ↗"}
+              </a>
             </section>
             <section className="rounded-card border border-border bg-card p-4 text-sm">
               <h2 className="font-sans font-semibold">Delivery slot</h2>

@@ -1,10 +1,11 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { OCCASIONS } from "@/lib/collections";
 import { DEMO_OCCASIONS } from "@/lib/demo-products";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Flowers by Occasion — Birthday, Anniversary, Sympathy & More",
   description: "Find the right flowers for every occasion: birthdays, anniversaries, love, congratulations, sympathy and get-well wishes. Same-day delivery in Delhi NCR.",
   alternates: { canonical: "/occasions" },
@@ -35,3 +36,5 @@ export default function OccasionsIndex() {
     </div>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/occasions", baseMetadata);

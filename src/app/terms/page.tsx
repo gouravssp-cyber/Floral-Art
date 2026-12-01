@@ -1,8 +1,9 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/layout/info-page";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Terms & Conditions",
   description: "Terms and conditions for using the Floral Art website and ordering flowers.",
   alternates: { canonical: "/terms" },
@@ -40,3 +41,5 @@ export default function TermsPage() {
     </InfoPage>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/terms", baseMetadata);

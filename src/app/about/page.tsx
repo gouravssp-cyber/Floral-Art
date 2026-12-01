@@ -1,9 +1,10 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/layout/info-page";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "About Floral Art — Florists in Delhi & Gurugram",
   description: "Floral Art is a fresh-flower retail and wholesale business with shops in Chattarpur, New Delhi and Sector 42, Gurugram, creating bouquets, arrangements and event decor.",
   alternates: { canonical: "/about" },
@@ -33,3 +34,5 @@ export default function AboutPage() {
     </InfoPage>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/about", baseMetadata);

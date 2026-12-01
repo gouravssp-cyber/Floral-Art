@@ -1,3 +1,4 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
 import { getContactInfo } from "@/lib/settings";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Wholesale Flowers in Delhi NCR — Florists, Hotels & Events",
   description: "Buy fresh flowers wholesale from Floral Art: roses, lilies, orchids, hydrangeas and more for florists, hotels, decorators and corporate clients across Delhi, Gurugram and Noida.",
   alternates: { canonical: "/wholesale" },
@@ -96,3 +97,5 @@ export default async function WholesalePage() {
     </div>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/wholesale", baseMetadata);

@@ -1,8 +1,9 @@
+import { withRouteSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/layout/info-page";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Privacy Policy",
   description: "How Floral Art collects, uses and protects your personal information.",
   alternates: { canonical: "/privacy" },
@@ -35,3 +36,5 @@ export default function PrivacyPage() {
     </InfoPage>
   );
 }
+
+export const generateMetadata = (): Promise<Metadata> => withRouteSeo("/privacy", baseMetadata);
