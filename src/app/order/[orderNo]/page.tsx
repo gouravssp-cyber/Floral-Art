@@ -95,6 +95,9 @@ export default async function OrderPage({ params }: Props) {
       </section>
 
       <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {order.invoiceNo && (
+          <Link href={`/order/${order.orderNo}/invoice`} className="rounded-full border border-border px-6 py-2.5 text-sm hover:border-primary">Download invoice</Link>
+        )}
         <Link href="/account" className="rounded-full border border-border px-6 py-2.5 text-sm hover:border-primary">My orders</Link>
         <Link href="/" className="rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground hover:bg-primary-hover">Continue shopping</Link>
       </div>

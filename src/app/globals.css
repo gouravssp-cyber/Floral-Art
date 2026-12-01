@@ -127,3 +127,9 @@
     display: none;
   }
 }
+
+/* Printed pages (tax invoice): A4 with a small margin, plain white paper. */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff; }
+}

@@ -69,6 +69,11 @@ export default async function AdminOrderDetail({ params }: Props) {
                 GST {formatINR(order.tax)} (CGST {formatINR(order.cgst)} · SGST {formatINR(order.sgst)} · IGST {formatINR(order.igst)})
                 {order.invoiceNo ? ` · Invoice ${order.invoiceNo}` : ""}
               </div>
+              {order.invoiceNo && (
+                <a href={`/order/${order.orderNo}/invoice`} target="_blank" rel="noopener" className="inline-block pt-1 text-sm font-medium text-primary hover:underline">
+                  Print tax invoice ↗
+                </a>
+              )}
             </dl>
           </section>
 

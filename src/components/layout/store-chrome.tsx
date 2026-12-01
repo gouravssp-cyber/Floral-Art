@@ -10,9 +10,10 @@ export function StoreChrome({ header, footer, children }: { header: React.ReactN
   if (backOffice) return <>{children}</>;
   return (
     <>
-      {header}
+      {/* Header/footer (incl. the floating WhatsApp button) never print — keeps invoices clean. */}
+      <div className="contents print:hidden">{header}</div>
       <main className="flex-1">{children}</main>
-      {footer}
+      <div className="contents print:hidden">{footer}</div>
     </>
   );
 }

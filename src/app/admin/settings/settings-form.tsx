@@ -48,6 +48,7 @@ export function SettingsForm({ values }: { values: Values }) {
         <h2 className="font-sans font-semibold sm:col-span-2">Business &amp; GST invoices</h2>
         <Field name="businessName" label="Legal business name" values={values} />
         <Field name="sellerGstin" label="GSTIN" maxLength={15} placeholder="15 characters" values={values} />
+        <Field name="sellerPan" label="PAN" maxLength={10} placeholder="10 characters" hint="Printed on tax invoices." values={values} />
         <Field name="sellerStateCode" label="GST state code" hint="07 = Delhi, 06 = Haryana. Decides CGST+SGST vs IGST." maxLength={2} values={values} />
         <Field name="invoicePrefix" label="Invoice number prefix" hint="Invoices look like FA/2026-27/0001" maxLength={6} values={values} />
         <Field name="businessPhone" label="Customer care mobile" hint="Shown on the website header, footer and contact page." inputMode="tel" values={values} />

@@ -18,6 +18,7 @@ const DEFAULTS = {
   businessAddress: "",
   branchAddress: "",
   sellerGstin: "",
+  sellerPan: "",
 } as const;
 
 /** Public contact details for the storefront (header, footer, contact page, WhatsApp button). */
