@@ -20,7 +20,9 @@ export async function POST(req: Request) {
       amount: order.total,
       currency: "INR",
       razorpayOrderId,
-      keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      // Same key that created the Razorpay order (read at runtime). NEXT_PUBLIC_* values are frozen at
+      // build time, so a stale test key there made live orders fail ("Something went wrong").
+      keyId: process.env.RAZORPAY_KEY_ID,
       prefill: { name: user.name ?? undefined, email: user.email ?? undefined },
     });
   } catch (err) {
