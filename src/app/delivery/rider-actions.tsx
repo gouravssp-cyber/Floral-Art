@@ -17,7 +17,9 @@ export function RiderActions({ orderId, status }: { orderId: string; status: str
     return (
       <form action={action}>
         <input type="hidden" name="orderId" value={orderId} />
-        <Button type="submit" name="to" value="OUT_FOR_DELIVERY" disabled={pending} className="h-11 w-full">Start delivery</Button>
+        {/* Value in a hidden field — the UI Button doesn't submit its own name/value. */}
+        <input type="hidden" name="to" value="OUT_FOR_DELIVERY" />
+        <Button type="submit" disabled={pending} className="h-11 w-full">Start delivery</Button>
       </form>
     );
   }
@@ -25,11 +27,12 @@ export function RiderActions({ orderId, status }: { orderId: string; status: str
     return confirming ? (
       <form action={action} className="space-y-2">
         <input type="hidden" name="orderId" value={orderId} />
+        <input type="hidden" name="to" value="DELIVERED" />
         <label htmlFor={`rb-${orderId}`} className="text-sm font-medium">Received by (optional)</label>
         <input id={`rb-${orderId}`} name="receivedBy" maxLength={80} placeholder="e.g. Recipient / security guard" className="h-11 w-full rounded-lg border border-input bg-transparent px-3 text-sm" />
         <div className="flex gap-2">
           <Button type="button" variant="outline" className="h-11 flex-1" onClick={() => setConfirming(false)}>Back</Button>
-          <Button type="submit" name="to" value="DELIVERED" disabled={pending} className="h-11 flex-1">Confirm delivered</Button>
+          <Button type="submit" disabled={pending} className="h-11 flex-1">Confirm delivered</Button>
         </div>
       </form>
     ) : (
