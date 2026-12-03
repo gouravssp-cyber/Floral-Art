@@ -16,6 +16,8 @@ import { SITE_URL as siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  // Google Search Console site ownership (public token, not a secret).
+  verification: { google: "5co_OzZYvLRmNFQbJZOnitEXaWgHQ0-VekDmG-E7y1E" },
   title: {
     default: "Floral Art | Fresh Flowers & Decor in Delhi NCR",
     template: "%s | Floral Art",
