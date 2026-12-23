@@ -34,6 +34,13 @@ Use the references (fnp.com, interflora.in, 1magnolialane.com, casafleur.in) for
 - Small caps letter-spaced labels echo "FLOWERS & DECOR".
 - Exact hex values should be re-sampled from the vector logo file when available.
 
+### Festive (seasonal only)
+Used only by the Christmas decoration and intro (`src/components/festive/`), never for normal UI:
+`festive-night #0c1a14`, `festive-pine #1f4a32`, `festive-pine-light #2f6b45`, `festive-red #a8202e`, `champagne #e8cf9a` (plus brand `gold`).
+Switched in Admin → Settings → Festive decoration (Automatic = 1 Dec – 6 Jan IST). Decoration is aria-hidden, never takes clicks,
+and stops for "reduce motion"; the home-page intro shows once per browser session, skips crawlers/speed tests, and can be
+previewed with `/?xmas-intro` (`/?xmas-intro=hold` keeps it on screen).
+
 ## Storefront layout (fnp-style, adapted)
 
 ### Header (sticky)

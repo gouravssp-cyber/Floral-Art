@@ -1,0 +1,108 @@
+/* Christmas intro (home page, once per browser session). Timeline ≈ 7 s, then fades into the shop. */
+
+/* Set by a tiny inline script before the page paints, so the shop never flashes before the intro.
+   Safety net: the cover hides itself after 9 s even if JavaScript never runs. */
+html.fa-intro-pending body { overflow: hidden; }
+html.fa-intro-pending::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: radial-gradient(ellipse at 50% 35%, var(--color-festive-pine) 0%, var(--color-festive-night) 70%);
+  animation: fa-cover-safety 0.4s 9s forwards;
+}
+@keyframes fa-cover-safety { to { opacity: 0; visibility: hidden; } }
+
+.fa-intro {
+  background:
+    radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--color-champagne) 22%, transparent) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 35%, var(--color-festive-pine) 0%, var(--color-festive-night) 72%);
+  animation: fa-fade-in 0.6s ease-out both;
+}
+.fa-intro.is-leaving { animation: fa-leave 0.9s cubic-bezier(.6, 0, .4, 1) forwards; }
+@keyframes fa-fade-in { from { opacity: 0; } }
+@keyframes fa-leave { to { opacity: 0; transform: scale(1.06); filter: blur(4px); } }
+
+/* Tree grows up from the ground */
+.fa-tree { animation: fa-tree-grow 1.8s 0.3s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 100%; }
+@keyframes fa-tree-grow {
+  from { clip-path: inset(100% 0 0 0); transform: scale(.85); opacity: 0; }
+  30% { opacity: 1; }
+  to { clip-path: inset(0 0 0 0); transform: scale(1); opacity: 1; }
+}
+.fa-tree-glow { animation: fa-glow-in 1.6s 1.4s ease-out both; }
+@keyframes fa-glow-in { from { opacity: 0; transform: scale(.6); } }
+
+.fa-light { animation: fa-twinkle 1.6s ease-in-out infinite alternate; }
+@keyframes fa-twinkle { 0% { opacity: .25; } 100% { opacity: 1; } }
+
+.fa-ornament { animation: fa-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes fa-pop { from { transform: scale(0); } }
+
+.fa-star { animation: fa-star-in .9s 2s cubic-bezier(.3, 1.6, .5, 1) both, fa-star-pulse 2.2s 2.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fa-star-in { from { transform: scale(0) rotate(-120deg); opacity: 0; } }
+@keyframes fa-star-pulse { 50% { filter: drop-shadow(0 0 10px var(--color-champagne)); transform: scale(1.08); } }
+.fa-rays { animation: fa-spin 14s linear infinite, fa-glow-in 1s 2.3s both; transform-box: fill-box; transform-origin: center; }
+@keyframes fa-spin { to { transform: rotate(360deg); } }
+
+/* Flowers float in to the four corners */
+.fa-corner { animation: fa-float-in 1.6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fa-float-in {
+  from { opacity: 0; transform: translate(var(--fx, -40px), var(--fy, -40px)) rotate(var(--fr, -25deg)) scale(.7); }
+}
+.fa-sway { animation: fa-sway 5s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes fa-sway { to { transform: rotate(2.5deg); } }
+
+/* Santa's sleigh swoops in from the top-left across the sky and lands beside the tree (≈2.2 s → 5 s),
+   then stays there. Positions are relative to its parked spot next to the tree. */
+.fa-sleigh { animation: fa-fly 2.8s 2.2s cubic-bezier(.3, .1, .25, 1) both; transform-origin: 30% 80%; }
+@keyframes fa-fly {
+  0% { transform: translate(-95vw, -30vh) scale(.55) rotate(-8deg); opacity: 0; }
+  10% { opacity: 1; }
+  45% { transform: translate(-45vw, -30vh) scale(.7) rotate(-3deg); }
+  80% { transform: translate(-6vw, -5vh) scale(.95) rotate(5deg); }
+  100% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+}
+/* Gentle hover once parked */
+.fa-bob { animation: fa-bob 2.4s 5s ease-in-out infinite alternate; }
+@keyframes fa-bob { to { transform: translateY(-3px); } }
+.fa-trail { animation: fa-trail-out .6s 4.5s ease-out forwards; }
+@keyframes fa-trail-out { to { opacity: 0; } }
+
+/* Galloping legs while flying (stop after landing: 16 swings ≈ 5 s) */
+.fa-leg-front, .fa-leg-back { transform-box: fill-box; transform-origin: 50% 0; animation: .3s ease-in-out 16 alternate; } /* no fill: legs return to standing */
+.fa-leg-front { animation-name: fa-leg-front; }
+.fa-leg-back { animation-name: fa-leg-back; }
+@keyframes fa-leg-front { from { transform: rotate(-22deg); } to { transform: rotate(14deg); } }
+@keyframes fa-leg-back { from { transform: rotate(18deg); } to { transform: rotate(-16deg); } }
+
+/* Greeting */
+.fa-letter {
+  display: inline-block;
+  background: linear-gradient(100deg, var(--color-gold) 20%, white 40%, var(--color-champagne) 50%, var(--color-gold) 70%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fa-letter-in .9s cubic-bezier(.2, .8, .2, 1) both, fa-shimmer 3.5s 4s linear infinite;
+  filter: drop-shadow(0 2px 12px color-mix(in srgb, var(--color-champagne) 45%, transparent));
+}
+@keyframes fa-letter-in { from { opacity: 0; transform: translateY(.4em) scale(.9); filter: blur(8px); } }
+@keyframes fa-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+
+.fa-rise { animation: fa-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fa-rise { from { opacity: 0; transform: translateY(14px); } }
+
+.fa-rule { animation: fa-rule 1s 3.9s ease-out both; }
+@keyframes fa-rule { from { transform: scaleX(0); opacity: 0; } }
+
+/* Golden particles drifting up */
+.fa-particle { animation: fa-particle linear infinite; }
+@keyframes fa-particle {
+  0% { transform: translateY(0) scale(.6); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-70vh) scale(1.1); opacity: 0; }
+}
+
+.fa-progress { animation: fa-progress 7.2s linear both; transform-origin: 0 50%; }
+@keyframes fa-progress { from { transform: scaleX(0); } }

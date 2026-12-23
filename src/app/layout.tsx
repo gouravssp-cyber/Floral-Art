@@ -7,6 +7,7 @@ import "@fontsource/cormorant-garamond/700.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { StoreChrome } from "@/components/layout/store-chrome";
+import { FestiveEffects } from "@/components/festive/festive-effects";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
@@ -29,11 +30,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN">
+    // suppressHydrationWarning: the Christmas intro's pre-paint script may add a class to <html>.
+    <html lang="en-IN" suppressHydrationWarning>
       <body className="min-h-screen antialiased flex flex-col">
         <CartProvider>
           <WishlistProvider>
-            <StoreChrome header={<SiteHeader />} footer={<SiteFooter />}>
+            <StoreChrome header={<SiteHeader />} footer={<SiteFooter />} festive={<FestiveEffects />}>
               {children}
             </StoreChrome>
           </WishlistProvider>

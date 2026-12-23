@@ -19,6 +19,8 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       ),
     );
     revalidatePath("/admin/settings");
+    // Contact details and the festive decoration show on every storefront page.
+    revalidatePath("/", "layout");
     return { ok: "Settings saved." };
   } catch {
     return { error: "Could not save settings." };

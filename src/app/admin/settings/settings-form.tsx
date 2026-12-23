@@ -45,6 +45,27 @@ export function SettingsForm({ values }: { values: Values }) {
       </section>
 
       <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:grid-cols-2">
+        <h2 className="font-sans font-semibold sm:col-span-2">Festive decoration</h2>
+        <div className="space-y-1.5">
+          <Label htmlFor="festiveTheme">Christmas snow &amp; garland</Label>
+          <select id="festiveTheme" name="festiveTheme" defaultValue={values.festiveTheme ?? "auto"} className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm">
+            <option value="auto">Automatic (1 December – 6 January)</option>
+            <option value="on">Always on</option>
+            <option value="off">Off</option>
+          </select>
+          <p className="text-xs text-muted-foreground">Garland at the top of the shop and gentle falling snow. Shoppers can switch the snow off with the snowflake button.</p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="festiveIntro">Christmas welcome animation</Label>
+          <select id="festiveIntro" name="festiveIntro" defaultValue={values.festiveIntro ?? "1"} className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm">
+            <option value="1">Show on the home page</option>
+            <option value="0">Off</option>
+          </select>
+          <p className="text-xs text-muted-foreground">About 7 seconds with a Skip button; once per visit; only while the Christmas decoration is showing.</p>
+        </div>
+      </section>
+
+      <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:grid-cols-2">
         <h2 className="font-sans font-semibold sm:col-span-2">Business &amp; GST invoices</h2>
         <Field name="businessName" label="Legal business name" values={values} />
         <Field name="sellerGstin" label="GSTIN" maxLength={15} placeholder="15 characters" values={values} />

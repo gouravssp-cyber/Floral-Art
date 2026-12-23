@@ -14,6 +14,8 @@ const DEFAULTS: Record<string, string> = {
   maxDaysAhead: "30",
   codEnabled: "1",
   codMaxOrder: "5000",
+  festiveTheme: "auto",
+  festiveIntro: "1",
 };
 
 export default async function AdminSettings() {

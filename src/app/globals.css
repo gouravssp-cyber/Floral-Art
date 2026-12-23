@@ -20,6 +20,13 @@
   --color-success: #4f7a4b;
   --color-whatsapp: #25d366;
 
+  /* Seasonal (Christmas intro / decoration only — see docs/DESIGN.md "Festive") */
+  --color-festive-night: #0c1a14;
+  --color-festive-pine: #1f4a32;
+  --color-festive-pine-light: #2f6b45;
+  --color-festive-red: #a8202e;
+  --color-champagne: #e8cf9a;
+
   --radius-card: 12px;
 }
 

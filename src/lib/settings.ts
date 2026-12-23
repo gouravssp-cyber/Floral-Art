@@ -19,6 +19,8 @@ const DEFAULTS = {
   branchAddress: "",
   sellerGstin: "",
   sellerPan: "",
+  festiveTheme: "auto", // auto = Christmas decoration 1 Dec–6 Jan; on; off
+  festiveIntro: "1", // home-page Christmas intro (only while the decoration is showing)
 } as const;
 
 /** Public contact details for the storefront (header, footer, contact page, WhatsApp button). */

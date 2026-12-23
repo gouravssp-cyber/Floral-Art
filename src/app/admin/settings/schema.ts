@@ -19,6 +19,8 @@ export const settingsSchema = z.object({
   branchAddress: z.string().trim().max(400),
   sellerGstin: z.string().trim().toUpperCase().regex(/^$|^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, "GSTIN looks invalid"),
   sellerPan: z.string().trim().toUpperCase().regex(/^$|^[A-Z]{5}\d{4}[A-Z]$/, "PAN looks invalid (e.g. ABCDE1234F)"),
+  festiveTheme: z.enum(["auto", "on", "off"]),
+  festiveIntro: z.enum(["0", "1"]),
 });
 
 export const SETTING_KEYS = Object.keys(settingsSchema.shape) as (keyof z.infer<typeof settingsSchema>)[];
