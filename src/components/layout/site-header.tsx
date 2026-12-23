@@ -7,6 +7,8 @@ import { isStaff, staffHome } from "@/lib/roles";
 import { CartLink } from "@/components/cart/cart-link";
 import { WishlistLink } from "@/components/wishlist/wishlist-link";
 import { PincodeDialog } from "@/components/shop/pincode-dialog";
+import { getFestive } from "@/components/festive/festive-effects";
+import { HollySprig, LogoHat } from "@/components/festive/festive-decor";
 
 const NAV = [
   { label: "Same Day", href: "/shop/same-day" },
@@ -30,13 +32,17 @@ function cutoffLabel(hhmm: string) {
 }
 
 export async function SiteHeader() {
-  const [session, cutoff, contact] = await Promise.all([auth(), getSetting("sameDayCutoff"), getContactInfo()]);
+  const [session, cutoff, contact, festive] = await Promise.all([auth(), getSetting("sameDayCutoff"), getContactInfo(), getFestive()]);
   const staff = isStaff(session?.user?.role);
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-line">
       <div className="bg-primary px-4 py-1.5 text-xs tracking-wide text-primary-foreground">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-4 md:justify-between">
-          <span>Same-day delivery across Delhi NCR on orders placed before {cutoffLabel(cutoff)}</span>
+          <span className="inline-flex items-center gap-2">
+            {festive.active && <HollySprig />}
+            Same-day delivery across Delhi NCR on orders placed before {cutoffLabel(cutoff)}
+            {festive.active && <HollySprig flip />}
+          </span>
           {contact.phoneHref && (
             <a href={contact.phoneHref} className="hidden items-center gap-1 hover:underline md:inline-flex">
               <Phone className="size-3.5" aria-hidden /> {contact.phone}
@@ -47,7 +53,8 @@ export async function SiteHeader() {
 
       {/* Phones: logo + account/wishlist/cart on the first row, full-width search below. */}
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:flex-nowrap md:py-3">
-        <Link href="/" aria-label="Floral Art home" className="shrink-0">
+        <Link href="/" aria-label="Floral Art home" className="relative shrink-0">
+          {festive.active && <LogoHat />}
           <Image src="/brand/logo.jpg" alt="Floral Art — Flowers & Decor" width={160} height={62} priority className="h-9 w-auto md:h-11" />
         </Link>
 

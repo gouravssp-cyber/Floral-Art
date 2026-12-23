@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { OCCASIONS } from "@/lib/collections";
 import { getContactInfo } from "@/lib/settings";
+import { getFestive } from "@/components/festive/festive-effects";
+import { FooterFestiveBand } from "@/components/festive/festive-decor";
 
 const SHOP: [string, string][] = [
   ["Same-day delivery", "/shop/same-day"],
@@ -38,9 +40,10 @@ const MORE: [string, string][] = [
 const AREAS = ["Delhi", "South Delhi", "Chattarpur", "Gurugram", "Noida"];
 
 export async function SiteFooter() {
-  const c = await getContactInfo();
+  const [c, festive] = await Promise.all([getContactInfo(), getFestive()]);
   return (
     <footer className="mt-16 border-t border-line bg-surface text-sm">
+      {festive.active && <FooterFestiveBand />}
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <Image src="/brand/logo.jpg" alt="Floral Art — Flowers & Decor" width={170} height={66} className="h-12 w-auto rounded" />

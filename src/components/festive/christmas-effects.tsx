@@ -72,58 +72,16 @@ export function ChristmasEffects() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Garland: our own pine swag with berries and baubles, drawn in SVG.  */
+/* Garland: the owner's pine-and-bow swag, repeated across the top.    */
 /* ------------------------------------------------------------------ */
-
-const TILE = 180; // px width of one swag
-/** Height of the swag curve (quadratic from y=4 dipping to y=13) at x within a tile. */
-const swagY = (x: number) => 4 + 36 * (x / TILE) * (1 - x / TILE);
 
 function Garland() {
   return (
     // Its own strip above the header (not overlaid), so it never covers the announcement bar or logo.
-    <div aria-hidden className="pointer-events-none h-9 shrink-0 overflow-hidden bg-white print:hidden">
-      <svg width="100%" height="36" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="fa-garland" width={TILE} height="36" patternUnits="userSpaceOnUse">
-            {/* Swag line */}
-            <path d={`M0 4 Q${TILE / 2} 22 ${TILE} 4`} fill="none" strokeWidth="3" style={{ stroke: "var(--color-primary-hover)" }} />
-            {/* Pine needles along the swag */}
-            {Array.from({ length: 13 }, (_, i) => {
-              const t = i / 12;
-              const x = t * TILE;
-              const y = swagY(x);
-              const fill = i % 2 ? "var(--color-success)" : "var(--color-primary)";
-              return (
-                <g key={i} style={{ fill }}>
-                  <ellipse cx={x} cy={y - 3} rx="9" ry="3.2" transform={`rotate(-25 ${x} ${y - 3})`} />
-                  <ellipse cx={x + 3} cy={y + 3} rx="9" ry="3.2" transform={`rotate(25 ${x + 3} ${y + 3})`} />
-                </g>
-              );
-            })}
-            {/* Berries */}
-            {[30, 120].map((x) => (
-              <g key={x} style={{ fill: "var(--color-destructive)" }}>
-                <circle cx={x} cy={swagY(x) - 1} r="2.6" />
-                <circle cx={x + 4} cy={swagY(x + 4) + 2} r="2.6" />
-              </g>
-            ))}
-            {/* Hanging bauble in the middle of the swag */}
-            <line x1={TILE / 2} y1="13" x2={TILE / 2} y2="22" strokeWidth="1" style={{ stroke: "var(--color-gold)" }} />
-            <circle cx={TILE / 2} cy="27" r="5.5" style={{ fill: "var(--color-gold)" }} />
-            <circle cx={TILE / 2 - 1.8} cy="25.2" r="1.6" fill="white" opacity="0.7" />
-            {/* Bow where swags meet */}
-            <g style={{ fill: "var(--color-destructive)" }}>
-              <path d="M0 5 l-7 -4 v8 z" />
-              <path d={`M${TILE} 5 l7 -4 v8 z`} />
-              <circle cx="0" cy="5" r="2.4" />
-              <circle cx={TILE} cy="5" r="2.4" />
-            </g>
-          </pattern>
-        </defs>
-        <rect width="100%" height="36" fill="url(#fa-garland)" />
-      </svg>
-    </div>
+    <div
+      aria-hidden
+      className="pointer-events-none h-10 shrink-0 bg-white bg-[url(/festive/garland.webp)] bg-[length:auto_100%] bg-repeat-x bg-center print:hidden sm:h-12"
+    />
   );
 }
 

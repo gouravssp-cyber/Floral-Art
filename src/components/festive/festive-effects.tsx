@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getSettings } from "@/lib/settings";
 import { nowIst } from "@/lib/time";
 import { ChristmasEffects } from "./christmas-effects";
@@ -9,16 +10,21 @@ export function isChristmasSeason(date = nowIst().date): boolean {
   return md >= "12-01" || md <= "01-06";
 }
 
+/** Festive settings for this request (one DB read shared by header, footer and effects). */
+export const getFestive = cache(async () => {
+  const { festiveTheme, festiveIntro } = await getSettings(["festiveTheme", "festiveIntro"]);
+  const active = festiveTheme === "on" || (festiveTheme === "auto" && isChristmasSeason());
+  return { active, intro: active && festiveIntro === "1" };
+});
+
 /**
  * Storefront seasonal decoration, switched in Admin → Settings → Festive decoration.
  * auto = only during the Christmas season, on = always, off = never.
  * The home-page welcome animation has its own switch and only runs while the decoration shows.
  */
 export async function FestiveEffects() {
-  const { festiveTheme, festiveIntro } = await getSettings(["festiveTheme", "festiveIntro"]);
-  const show = festiveTheme === "on" || (festiveTheme === "auto" && isChristmasSeason());
-  if (!show) return null;
-  const intro = festiveIntro === "1";
+  const { active, intro } = await getFestive();
+  if (!active) return null;
   return (
     <>
       {/* Must run before the header is parsed, so a first-time home visitor never sees the shop flash. */}
