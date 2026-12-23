@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Snowfall } from "./christmas-effects";
+import { MUSIC_START_EVENT } from "./christmas-music";
 
 export const INTRO_SEEN_KEY = "fa-xmas-intro";
 const DURATION_MS = 7200;
@@ -114,7 +115,11 @@ export function ChristmasIntro() {
         </p>
         <button
           type="button"
-          onClick={close}
+          onClick={() => {
+            // This click lets the browser play sound: start the Christmas music as the shop opens.
+            window.dispatchEvent(new Event(MUSIC_START_EVENT));
+            close();
+          }}
           className="fa-rise mt-2 rounded-full border border-champagne/70 bg-gradient-to-b from-champagne to-gold px-8 py-3 text-sm font-semibold uppercase tracking-[0.25em] text-festive-night shadow-[0_0_30px_-5px_var(--color-champagne)] transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
           style={{ animationDelay: "4.7s" }}
         >

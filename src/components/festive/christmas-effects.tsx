@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Snowflake } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ChristmasMusic } from "./christmas-music";
 
 const STORAGE_KEY = "fa-snow";
 
@@ -51,6 +52,8 @@ export function ChristmasEffects() {
   return (
     <>
       <Garland />
+      {/* Music button sits next to the snowflake button (bottom-left). */}
+      <ChristmasMusic className="left-[4.25rem]" />
       {snowAllowed && snowOn && <Snowfall />}
       {snowAllowed && snowOn !== null && (
         <button
