@@ -32,6 +32,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     // suppressHydrationWarning: the Christmas intro's pre-paint script may add a class to <html>.
     <html lang="en-IN" suppressHydrationWarning>
+      <head>
+        {/* Google Tag Manager (owner's container). async, so it doesn't block the page. */}
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5V2FM57F" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());",
+          }}
+        />
+      </head>
       <body className="min-h-screen antialiased flex flex-col">
         <CartProvider>
           <WishlistProvider>
